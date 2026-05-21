@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComputePool | Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #1f2937;
+            --accent: #10b981;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-primary); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(13, 138, 188, 0.08), transparent 25%);
+        }
+        .login-box {
+            background: var(--card-bg);
+            padding: 40px 50px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo i { color: var(--accent); }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 35px;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .auth-btn:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .auth-btn img { width: 20px; height: 20px; }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin: 25px 0;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .divider:not(:empty)::before { margin-right: .25em; }
+        .divider:not(:empty)::after { margin-left: .25em; }
+
+        .terms {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .terms a { color: var(--accent); text-decoration: none; }
+
+        /* Full Screen Loader */
+        .loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+            z-index: 2000;
+        }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <div class="logo"><i class="fa-solid fa-microchip"></i> ComputePool</div>
+        <p class="subtitle">글로벌 분산 슈퍼컴퓨터 네트워크에 오신 것을 환영합니다.</p>
+        
+        <button class="auth-btn" onclick="handleGoogleLogin()">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZmlsbD0iI0VBNDMzNSIgZD0iTTI0IDkuNWMzLjU0IDAgNi43MSAxLjIyIDkuMjEgMy42bDYuODUtNi44NUMzNC45IDIgMjkuOSAwIDI0IDBDMTQuNiAwIDYuNSA1LjM4IDIuNyAxMy4yNWw3Ljk3IDYuMTlDMTIuNDMgMTEuMjUgMTcuOCA5LjUgMjQgOS41eiIvPjxwYXRoIGZpbGw9IiM0Mjg1RjQiIGQ9Ik00Ni45OCAyNC41NWMwLTEuNTctLjE1LTMuMDktLjM4LTQuNTVIMjR2OS4wMmgxMi45MWMtLjU4IDIuOTYtMi4yNiA1LjQ4LTQuNzggNy4xOGw3LjczIDZjNC41MS00LjE4IDcuMTItMTAuMzYgNy4xMi0xNy42NXoiLz48cGF0aCBmaWxsPSIjRkJCQzA1IiBkPSJNMTAuNjcgMjguMThjLTEuMTYtMy40NC0xLjE2LTcuMTIgMC0xMC41NmwtNy45Ny02LjE5QzEuOSA0LjQyIDAgOS4wNiAwIDE0czEuOSA5LjU4IDIuNyAxMi41N2w3Ljk3LTYuMTl6Ii8+PHBhdGggZmlsbD0iIzM0QTg1MyIgZD0iTTI0IDQ4YzYuNDggMCAxMS45My0yLjEzIDE1LjkgNS44MWwtNy43My02YzIuMTUgMS40NSA0LjkyIDIuMyA3LjgzIDIuMy01LjggMC0xMS4xNC0zLjc1LTEzLjMzLTguOThsLTcuOTcgNi4xOUM2LjUgNDIuNjIgMTQuNiA0OCAyNCA0OHoiLz48L3N2Zz4=" alt="Google">
+            Continue with Google
+        </button>
+
+        <p class="terms">계속 진행하면 ComputePool의 <a href="#">서비스 이용약관</a> 및 <a href="#">개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
+    </div>
+
+    <!-- Full Screen Loader -->
+    <div class="loader-overlay" id="fullLoader">
+        <div class="loader"></div>
+        <div id="loaderText" style="color: var(--accent); font-weight: 600; letter-spacing: 1px;">Google 인증 중...</div>
+    </div>
+
+    <script type="module">
+        window.handleGoogleLogin = async function() {
+            try {
+                document.getElementById('fullLoader').style.display = 'flex';
+                document.getElementById('loaderText').innerText = '기본 웹 브라우저에서 Google 로그인을 진행 중입니다...';
+                
+                // 현재 인스턴스가 사용 중인 로컬 포트 동적 추출
+                const currentPort = window.location.port || '4000';
+                const targetUrl = `https://computepool.app/login_external.html?port=${currentPort}`;
+                
+                // 기본 웹 브라우저로 중앙 서버의 외부 로그인 페이지 기동
+                if (window.electronAPI && window.electronAPI.openExternal) {
+                    await window.electronAPI.openExternal(targetUrl);
+                } else {
+                    window.open(targetUrl, '_blank');
+                }
+                
+            } catch(err) {
+                document.getElementById('fullLoader').style.display = 'none';
+                console.error(err);
+                alert("구글 로그인 기동 중 에러가 발생했습니다: " + err.message);
+            }
+        }
+
+
+        // Electron 메인 프로세스로부터 로컬서버 콜백 결과를 수신
+        if (window.electronAPI && window.electronAPI.onAuthSuccess) {
+            window.electronAPI.onAuthSuccess(async (user) => {
+                document.getElementById('loaderText').innerText = '사용자 정보 확인 중...';
+                
+                const userData = {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName,
+                    photoURL: user.photoURL
+                };
+                
+                // 1. Vultr MongoDB 중앙 서버에 로그인 성공 신호 전송 및 정지 상태 확인
+                try {
+                    const profileRes = await fetch(`https://computepool.app/api/user/profile/${user.uid}`);
+                    const profileData = await profileRes.json();
+                    
+                    if (profileData.success && profileData.user && profileData.user.isBanned) {
+                        document.getElementById('fullLoader').style.display = 'none';
+                        alert('🚨 보안 정책 위반으로 영구 정지된 계정입니다. 해당 계정으로는 로그인할 수 없습니다.');
+                        return; // 로그인 중단
+                    }
+                } catch (e) {
+                    console.log("백그라운드 통신 오류:", e);
+                }
+
+                // 2. 로컬에 세션 저장 후 이동
+                localStorage.setItem('gpuGridUser', JSON.stringify(userData));
+                window.location.href = 'mode_select.html';
+            });
+        }
+    </script>
+
+</body>
+</html>

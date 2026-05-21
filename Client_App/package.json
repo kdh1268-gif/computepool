@@ -1,0 +1,48 @@
+{
+  "name": "computepool-app",
+  "version": "1.0.0",
+  "description": "ComputePool Unified Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "author": "ComputePool",
+  "license": "ISC",
+  "dependencies": {
+    "electron-updater": "^6.8.3",
+    "socket.io-client": "^4.8.3",
+    "systeminformation": "^5.31.6"
+  },
+  "devDependencies": {
+    "electron": "^42.0.1",
+    "electron-builder": "^25.1.8",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.computepool.app",
+    "productName": "ComputePool",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://computepool.app/updates"
+      }
+    ]
+  }
+}

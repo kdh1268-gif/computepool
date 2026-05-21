@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPU-Grid Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --surface: #161b22;
+            --surface-hover: #21262d;
+            --accent: #58a6ff;
+            --success: #2ea043;
+            --danger: #f85149;
+            --warning: #d29922;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            padding: 0 20px 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--surface-hover);
+            color: var(--accent);
+            border-right: 3px solid var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .refresh-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            box-shadow: 0 0 15px rgba(88, 166, 255, 0.4);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+        }
+
+        /* Data Tables */
+        .table-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: white;
+            background: rgba(255,255,255,0.02);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge.consumer { background: rgba(88, 166, 255, 0.1); color: var(--accent); border: 1px solid rgba(88, 166, 255, 0.2); }
+        .badge.host { background: rgba(46, 160, 67, 0.1); color: var(--success); border: 1px solid rgba(46, 160, 67, 0.2); }
+        .badge.danger { background: rgba(248, 81, 73, 0.1); color: var(--danger); border: 1px solid rgba(248, 81, 73, 0.2); }
+
+        .log-type {
+            font-family: monospace;
+            background: rgba(255,255,255,0.1);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+        /* Admin Modal */
+        .admin-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .admin-modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 450px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .close-modal-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-modal-btn:hover {
+            color: white;
+        }
+
+        .modal-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .modal-tab:hover {
+            background: var(--surface-hover);
+        }
+
+        .modal-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: rgba(88, 166, 255, 0.05);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.3);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary { background: var(--accent); color: #000; }
+        .btn-primary:hover { filter: brightness(1.1); }
+        
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { filter: brightness(1.1); }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { filter: brightness(1.1); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-cube" style="color: var(--accent);"></i>
+            ComputePool Admin
+        </div>
+        <a class="nav-item active"><i class="fa-solid fa-chart-line"></i> ?Ä?úÎ≥¥????/a>
+        <a class="nav-item"><i class="fa-solid fa-users"></i> ?åÏõê Ï¢ÖÌï© Í¥ÄÎ¶?/a>
+        <a class="nav-item"><i class="fa-solid fa-list-check"></i> ?úÏä§???§ÏãúÍ∞?Î°úÍ∑∏</a>
+        <a class="nav-item"><i class="fa-solid fa-gear"></i> ?åÎû´???òÍ≤Ω ?§Ï†ï</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>?åÎû´???µÌï© ?Ä?úÎ≥¥??/h1>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="refresh-btn" onclick="fetchData()"><i class="fa-solid fa-rotate-right"></i> ?∞Ïù¥???àÎ°úÍ≥†Ïπ®</button>
+                <div id="globalUserProfile"></div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Ï¥??ÑÏ†Å Í≤∞Ï†ú??(?åÎû´???òÏùµ) <i class="fa-solid fa-won-sign"></i></div>
+                <h2 class="stat-value" id="statRevenue">??0</h2>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Î∞úÌñâ??G-Point Ï¥??îÏï° <i class="fa-solid fa-coins" style="color: var(--warning);"></i></div>
+                <h2 class="stat-value" id="statGPoints" style="color: var(--warning);">0 P</h2>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">?±Î°ù???ÑÏ†Å ?åÏõê ??<i class="fa-solid fa-users"></i></div>
+                <h2 class="stat-value" id="statUsers">0</h2>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">?§ÏãúÍ∞??úÏÑ± ?åÌÉà(?ÑÏª§) <i class="fa-solid fa-server" style="color: var(--success);"></i></div>
+                <h2 class="stat-value" id="statRents" style="color: var(--success);">0</h2>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <span><i class="fa-solid fa-users"></i> ?†Ï? ?∞Ïù¥?∞Î≤†?¥Ïä§ (?òÏöî??Î∞??∏Ïä§??</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>?†Ï? ID ?ùÎ≥Ñ??/th>
+                        <th>?åÏõê Í∂åÌïú</th>
+                        <th>Î≥¥Ïú† G-Point</th>
+                        <th>?ÑÏ†Å Í≤∞Ï†ú??/th>
+                        <th>Ï∞®Îã® ?ÅÌÉú</th>
+                        <th>Í∞Ä???ºÏûê</th>
+                        <th>Í¥ÄÎ¶?/th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <tr><td colspan="6" style="text-align:center; color: #888;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <span><i class="fa-solid fa-clock-rotate-left"></i> ?§ÏãúÍ∞??úÏä§???∏Îûú??Öò Î°úÍ∑∏</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Î∞úÏÉù ?úÍ∞Å</th>
+                        <th>?¥Î≤§???†Ìòï</th>
+                        <th>?òÏöî??ID</th>
+                        <th>Í≥µÏú†??ID (?∏Ïä§??</th>
+                        <th>?ÅÏÑ∏ ?¥Ïö© Î∞?Í±∞Îûò Í∏àÏï°</th>
+                    </tr>
+                </thead>
+                <tbody id="logTableBody">
+                    <tr><td colspan="5" style="text-align:center; color: #888;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            try {
+                const res = await fetch('http://localhost:3000/api/admin/data');
+                const data = await res.json();
+                
+                if(data.success) {
+                    renderDashboard(data);
+                }
+            } catch (err) {
+                console.error("?úÎ≤Ñ ?∞Í≤∞ ?§Ìå®", err);
+            }
+        }
+
+        function renderDashboard(data) {
+            if (!data.database) {
+                alert("?†Ô∏è ?úÎ≤Ñ Î∞±Ïóî??server.js)Í∞Ä ?ÑÏßÅ ?ÖÎç∞?¥Ìä∏?òÏ? ?äÏïò?µÎãà??\nÎ™ÖÎ†π ?ÑÎ°¨?ÑÌä∏(?∞ÎÑê)?êÏÑú Íµ¨Îèô Ï§ëÏù∏ node server.jsÎ•??ÑÍ≥† ?§Ïãú ?§Ìñâ??Ï£ºÏÑ∏??");
+                return;
+            }
+            const db = data.database;
+            
+            // 1. ?µÍ≥Ñ ?ÖÎç∞?¥Ìä∏
+            document.getElementById('statRevenue').innerText = `??${data.stats.totalRevenue.toLocaleString()}`;
+            document.getElementById('statRents').innerText = data.stats.rentedHosts;
+            
+            const usersArray = Object.values(db.users);
+            document.getElementById('statUsers').innerText = usersArray.length;
+            
+            let totalGPoints = 0;
+            usersArray.forEach(u => totalGPoints += u.gPoints);
+            document.getElementById('statGPoints').innerText = `${totalGPoints.toLocaleString()} P`;
+
+            // 2. ?†Ï? ?åÏù¥Î∏??ÖÎç∞?¥Ìä∏
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+            
+            // ÏµúÏã†???ïÎ†¨
+            usersArray.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            usersArray.forEach(u => {
+                const tr = document.createElement('tr');
+                const isBanned = u.isBanned ? '<span class="badge danger">Ï∞®Îã®??/span>' : '<span class="badge host">?ïÏÉÅ</span>';
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${u.id}</td>
+                    <td><span class="badge ${u.role === 'host' ? 'host' : 'consumer'}">${u.role.toUpperCase()}</span></td>
+                    <td style="color: var(--warning); font-weight: bold;">${u.gPoints.toLocaleString()} P</td>
+                    <td>??${u.totalSpent.toLocaleString()}</td>
+                    <td>${isBanned}</td>
+                    <td style="color: var(--text-secondary); font-size: 0.85rem;">${new Date(u.createdAt).toLocaleString()}</td>
+                    <td>
+                        <button class="refresh-btn" style="padding: 5px 10px; font-size: 0.8rem; background: var(--surface-hover); color: white;" onclick="openEditUserModal('${u.id}', ${u.gPoints}, ${u.isBanned || false})">
+                            <i class="fa-solid fa-gear"></i> Í¥ÄÎ¶?                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 3. Î°úÍ∑∏ ?åÏù¥Î∏??ÖÎç∞?¥Ìä∏
+            const logBody = document.getElementById('logTableBody');
+            logBody.innerHTML = '';
+            
+            db.logs.slice(0, 15).forEach(log => {
+                const tr = document.createElement('tr');
+                
+                let amountText = log.amount > 0 ? `??${log.amount.toLocaleString()}` : '-';
+                if(log.type.includes('GPOINT')) {
+                    amountText = `<span style="color: var(--warning);">${log.amount.toLocaleString()} P</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td style="color: var(--text-secondary); font-size: 0.85rem;">${new Date(log.timestamp).toLocaleString()}</td>
+                    <td><span class="log-type" style="color: ${log.type.includes('FAIL') || log.type.includes('STOP') ? 'var(--danger)' : 'var(--accent)'}">${log.type}</span></td>
+                    <td>${log.consumerId || '-'}</td>
+                    <td>${log.hostId || '-'}</td>
+                    <td>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">${log.details}</div>
+                        <div style="font-weight: 600; margin-top: 3px;">${amountText}</div>
+                    </td>
+                `;
+                logBody.appendChild(tr);
+            });
+        }
+
+        // Ï¥àÍ∏∞ Î°úÎìú
+        fetchData();
+        // 5Ï¥àÎßà???êÎèô Í∞±Ïã†
+        setInterval(fetchData, 5000);
+
+        function openEditUserModal(userId, currentGPoints, isBanned) {
+            document.getElementById('modalUserId').innerText = userId;
+            document.getElementById('gpointsInput').value = currentGPoints;
+            
+            // ?ÑÏó≠ Î≥Ä?òÎ°ú ?ÑÏû¨ ?†ÌÉù???†Ï? ID ?Ä??            window.currentEditUserId = userId;
+            
+            // Î≥¥Ïïà ???ÅÌÉú ?ÖÎç∞?¥Ìä∏
+            const banStatusEl = document.getElementById('banStatusText');
+            const banBtn = document.getElementById('toggleBanBtn');
+            
+            if (isBanned) {
+                banStatusEl.innerHTML = '<span style="color: var(--danger);"><i class="fa-solid fa-ban"></i> Ï∞®Îã®??/span>';
+                banBtn.className = 'action-btn btn-success';
+                banBtn.innerHTML = '<i class="fa-solid fa-unlock"></i> ?úÎπÑ??Ï∞®Îã® ?¥Ï†ú?òÍ∏∞';
+                banBtn.onclick = () => updateBanStatus(false);
+            } else {
+                banStatusEl.innerHTML = '<span style="color: var(--success);"><i class="fa-solid fa-check-circle"></i> ?ïÏÉÅ ?¥Ïö©Ï§?/span>';
+                banBtn.className = 'action-btn btn-danger';
+                banBtn.innerHTML = '<i class="fa-solid fa-lock"></i> ?úÎπÑ???¥Ïö© Í∞ïÏ†ú Ï∞®Îã®';
+                banBtn.onclick = () => updateBanStatus(true);
+            }
+            
+            // Ï≤?Î≤àÏß∏ ???¥Í∏∞
+            switchTab('finance');
+            document.getElementById('adminModalOverlay').style.display = 'flex';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModalOverlay').style.display = 'none';
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            if (tabName === 'finance') {
+                document.querySelectorAll('.modal-tab')[0].classList.add('active');
+                document.getElementById('tabFinance').classList.add('active');
+            } else {
+                document.querySelectorAll('.modal-tab')[1].classList.add('active');
+                document.getElementById('tabSecurity').classList.add('active');
+            }
+        }
+
+        function submitGPoints() {
+            const newPoints = document.getElementById('gpointsInput').value;
+            if (!newPoints || newPoints === '') {
+                alert('?¨Ïù∏?∏Î? ?ÖÎ†•?¥Ï£º?∏Ïöî.');
+                return;
+            }
+
+            fetch('http://localhost:3000/api/admin/user/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: window.currentEditUserId, gPoints: newPoints })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("?úÎ≤Ñ ?êÎü¨ (?úÎ≤ÑÎ•??¨Ïãú?ëÌñà?îÏ? ?ïÏù∏?¥Ï£º?∏Ïöî)");
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert('???¨Ïù∏?∏Í? ?±Í≥µ?ÅÏúºÎ°?Î∞òÏòÅ?òÏóà?µÎãà??');
+                    closeAdminModal();
+                    fetchData();
+                } else {
+                    alert('???§Ìå®: ' + data.message);
+                }
+            })
+            .catch(err => {
+                alert('?µÏã† ?êÎü¨: ' + err.message + '\n\n?àÎ°ú??APIÍ∞Ä Ï∂îÍ??òÏóà?ºÎ?Î°?Î∞òÎìú??Ï§ëÏïô ?úÎ≤Ñ(server.js)Î•??ÑÏ†Ñ??ÍªêÎã§Í∞Ä ?§Ïãú ÏºúÏ£º?îÏïº ?©Îãà??');
+            });
+        }
+
+        function updateBanStatus(isBanned) {
+            const actionText = isBanned ? "Ï∞®Îã®" : "Ï∞®Îã® ?¥Ï†ú";
+            if (!confirm(`?ïÎßê ?¥Îãπ ?†Ï?Î•?${actionText}?òÏãúÍ≤†Ïäµ?àÍπå?`)) return;
+
+            fetch('http://localhost:3000/api/admin/user/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: window.currentEditUserId, isBanned: isBanned })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("?úÎ≤Ñ ?êÎü¨ (?úÎ≤ÑÎ•??¨Ïãú?ëÌñà?îÏ? ?ïÏù∏?¥Ï£º?∏Ïöî)");
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert(`???±Í≥µ?ÅÏúºÎ°?${actionText} Ï≤òÎ¶¨?òÏóà?µÎãà??`);
+                    closeAdminModal();
+                    fetchData();
+                } else {
+                    alert('???§Ìå®: ' + data.message);
+                }
+            })
+            .catch(err => {
+                alert('?µÏã† ?êÎü¨: ' + err.message + '\n\n?àÎ°ú??APIÍ∞Ä Ï∂îÍ??òÏóà?ºÎ?Î°?Î∞òÎìú??Ï§ëÏïô ?úÎ≤Ñ(server.js)Î•??ÑÏ†Ñ??ÍªêÎã§Í∞Ä ?§Ïãú ÏºúÏ£º?îÏïº ?©Îãà??');
+            });
+        }
+    </script>
+    
+    <!-- Admin Edit Modal -->
+    <div class="admin-modal-overlay" id="adminModalOverlay">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h2>?åÏõê ?ïÎ≥¥ Í¥ÄÎ¶?- <span id="modalUserId" style="color: var(--accent);"></span></h2>
+                <button class="close-modal-btn" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-tabs">
+                <div class="modal-tab active" onclick="switchTab('finance')"><i class="fa-solid fa-coins"></i> ?¨Ìôî Í¥ÄÎ¶?/div>
+                <div class="modal-tab" onclick="switchTab('security')"><i class="fa-solid fa-shield-halved"></i> Î≥¥Ïïà Î∞?Í≥ÑÏ†ï</div>
+            </div>
+            <div class="modal-body">
+                <!-- ??1: ?¨Ìôî Í¥ÄÎ¶?-->
+                <div id="tabFinance" class="tab-content active">
+                    <div class="form-group">
+                        <label>G-Point ?îÏï° ÏßÅÏ†ë ?òÏ†ï</label>
+                        <input type="number" id="gpointsInput" placeholder="Î≥ÄÍ≤ΩÌï† ?¨Ïù∏?∏Î? ?ÖÎ†•?òÏÑ∏??>
+                    </div>
+                    <button class="action-btn btn-primary" onclick="submitGPoints()">?¨Ïù∏???Ä?•ÌïòÍ∏?/button>
+                    <p style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 15px; text-align: center;">
+                        <i class="fa-solid fa-circle-info"></i> ?ÖÎ†•???´Ïûê?ÄÎ°??¨Ïù∏?∏Í? Í∞ïÏ†ú ??ñ¥?∞Í∏∞ ?©Îãà??
+                    </p>
+                </div>
+                
+                <!-- ??2: Î≥¥Ïïà Í¥ÄÎ¶?-->
+                <div id="tabSecurity" class="tab-content">
+                    <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                        <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 5px;">?ÑÏû¨ Í≥ÑÏ†ï ?ÅÌÉú</div>
+                        <div id="banStatusText" style="font-size: 1.2rem; font-weight: 600;">-</div>
+                    </div>
+                    <button id="toggleBanBtn" class="action-btn btn-danger">Ï∞®Îã®?òÍ∏∞</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="profile_manager.js?v=5"></script>
+</body>
+</html>

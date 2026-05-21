@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComputePool | 수요자 마켓플레이스</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PortOne PG SDK -->
+    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
+    
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    
+    <!-- Independent ComputePool Styles -->
+    <link rel="stylesheet" href="consumer_style.css?v=6">
+</head>
+<body>
+    <!-- Background Animations -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-server"></i>
+                <span>ComputePool</span>
+            </div>
+            
+            <div class="nav-right">
+                <div class="lang-selector-wrapper">
+                    <select id="lang-selector" class="lang-select" onchange="changeLanguage(this.value)">
+                        <option value="ko">🇰🇷 KO</option>
+                        <option value="en">🇺🇸 EN</option>
+                    </select>
+                </div>
+
+                <div class="wallet-badge" onclick="openChargeModal()">
+                    <i class="fa-solid fa-wallet" style="color: var(--accent);"></i>
+                    <div class="wallet-info">
+                        <span class="wallet-label" data-i18n="wallet_label">G-Point</span>
+                        <span class="wallet-balance" id="gpoint-balance">0 G</span>
+                    </div>
+                    <button class="charge-btn" data-i18n="charge_btn">충전</button>
+                </div>
+                
+                <div class="profile-dropdown">
+                    <img src="https://ui-avatars.com/api/?name=User&background=1f2937&color=10b981" alt="Profile" id="nav-profile-img">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="market-container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 data-i18n="hero_title">Global AI Computing Market</h1>
+            <p data-i18n="hero_subtitle">전 세계의 고성능 GPU를 실시간으로 임대하여 가장 빠르고 안전하게 작업하세요.</p>
+            
+            <div class="filter-bar glass-panel">
+                <div class="filter-group">
+                    <label data-i18n="filter_gpu_label">GPU 사양</label>
+                    <select id="filter-gpu">
+                        <option value="all" data-i18n="filter_gpu_all">모든 GPU</option>
+                        <option value="4090">RTX 4090 (24GB)</option>
+                        <option value="3090">RTX 3090 (24GB)</option>
+                        <option value="A100">A100 (40GB/80GB)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label data-i18n="filter_ping_label">네트워크 지연 (Ping)</label>
+                    <select id="filter-ping">
+                        <option value="all" data-i18n="filter_ping_all">제한 없음</option>
+                        <option value="50" data-i18n="filter_ping_50">50ms 이하 (매우 쾌적)</option>
+                        <option value="100" data-i18n="filter_ping_100">100ms 이하</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="renderGpuList()"><i class="fa-solid fa-filter"></i> <span data-i18n="filter_btn">적용</span></button>
+            </div>
+        </section>
+
+        <!-- GPU Listing Grid -->
+        <section class="gpu-grid-section">
+            <h2 class="section-title"><span data-i18n="live_hosts_title">실시간 가용 호스트</span> <span class="live-badge">LIVE</span></h2>
+            <div class="gpu-grid" id="gpu-list-container">
+                <!-- GPU Cards will be injected here by consumer_logic.js -->
+            </div>
+        </section>
+        
+        <!-- Active Session Dashboard (Mini) -->
+        <section class="active-session-section glass-panel" id="active-session-panel" style="display: none;">
+            <div class="session-header">
+                <h3><i class="fa-solid fa-satellite-dish pulse-icon"></i> 활성 렌탈 세션</h3>
+                <span class="session-timer" id="session-timer">00:00:00</span>
+            </div>
+            <div class="session-details">
+                <div class="detail-item">
+                    <span class="detail-label">할당된 GPU</span>
+                    <span class="detail-value" id="session-gpu-name">NVIDIA RTX 4090</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">사용 G-Point</span>
+                    <span class="detail-value text-accent">- <span id="session-cost">0</span> G</span>
+                </div>
+            </div>
+            <div class="session-actions" style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; gap: 10px; width: 100%;">
+                    <button class="btn-primary" id="jupyter-btn" onclick="openJupyter()" style="flex: 1;"><i class="fa-brands fa-python"></i> Jupyter Lab 입장</button>
+                    <button class="btn-secondary" id="jupyter-local-btn" style="flex: 1; background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4);" disabled><i class="fa-solid fa-laptop-code"></i> 로컬 직접 입장 (개발용)</button>
+                </div>
+                <button class="btn-danger" id="terminate-btn" onclick="terminateSession()" style="width: 100%;"><i class="fa-solid fa-power-off"></i> 렌탈 종료</button>
+                
+                <!-- SSH 및 VS Code 원격 접속 안내 가이드 패널 -->
+                <div id="ssh-guide-panel" class="ssh-guide-box glass-panel" style="display: none; margin-top: 15px; padding: 16px; border-radius: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); text-align: left;">
+                    <h4 style="font-size: 0.85rem; color: var(--accent); margin: 0 0 10px 0; display: flex; align-items: center; gap: 6px; font-weight: 700;">
+                        <i class="fa-solid fa-terminal"></i> VS Code & SSH 원격 직접 접속 개통됨
+                    </h4>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 12px 0; line-height: 1.5;">
+                        보안 SSH 터널이 수요자 PC의 <span style="color: var(--accent); font-weight: bold;">localhost:2222</span> 포트로 바인딩되었습니다. 아래 복사 버튼을 눌러 터미널 또는 VS Code Remote-SSH에서 즉시 샌드박스 내부로 진입하세요.
+                    </p>
+                    <div class="ssh-cmd-container" style="display: flex; gap: 8px; align-items: center; background: rgba(0, 0, 0, 0.4); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <code style="font-family: monospace; font-size: 0.8rem; color: #38bdf8; flex: 1; overflow-x: auto; white-space: nowrap;" id="ssh-code-display">ssh -p 2222 root@localhost</code>
+                        <button onclick="copySshCommand()" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px; padding: 4px 10px; font-size: 0.75rem; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(56, 189, 248, 0.25)'" onmouseout="this.style.background='rgba(56, 189, 248, 0.15)'">
+                            <i class="fa-regular fa-copy"></i> 복사
+                        </button>
+                    </div>
+                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 8px; display: flex; flex-direction: column; gap: 3px;">
+                        <div>🔑 비밀번호: <span style="color: var(--text-primary); font-family: monospace; font-weight: 600;">computepool2026!</span></div>
+                        <div>🚀 VS Code 접속: Host 명을 <span style="color: var(--text-primary); font-family: monospace;">root@localhost:2222</span> 로 지정해 원클릭 Remote 진입이 가능합니다.</div>
+                    </div>
+                </div>
+                
+                <p id="dns-tip" style="font-size: 0.75rem; color: var(--text-secondary); text-align: center; margin-top: 5px; line-height: 1.4; display: none;">
+                    💡 랩 입장 시 DNS 에러(NXDOMAIN)가 발생하면 PC의 DNS를 <b>1.1.1.1(Cloudflare)</b> 또는 <b>8.8.8.8</b>로 변경하거나 <b>[로컬 직접 입장]</b>을 이용해 주세요.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Host Disconnected Rescue Modal -->
+    <div class="modal-overlay" id="rescue-modal">
+        <div class="modal-content glass-panel rescue-modal-body">
+            <div class="rescue-icon-wrapper">
+                <div class="rescue-icon-ring">
+                    <svg class="countdown-ring" viewBox="0 0 100 100">
+                        <circle class="ring-bg" cx="50" cy="50" r="45"/>
+                        <circle class="ring-progress" id="rescue-ring-progress" cx="50" cy="50" r="45"/>
+                    </svg>
+                    <div class="rescue-icon-inner">
+                        <i class="fa-solid fa-link-slash"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rescue-header">
+                <h2>호스트 연결이 끊어졌습니다</h2>
+                <p>호스트가 공유를 중단하여 세션이 종료되었습니다.<br>아래 옵션을 선택해주세요.</p>
+            </div>
+
+            <div class="rescue-timer-text">
+                <span id="rescue-countdown">60</span>초 후 자동으로 다른 호스트를 검색합니다
+            </div>
+
+            <div class="rescue-actions">
+                <button class="rescue-btn rescue-btn-reconnect" id="rescue-btn-reconnect" onclick="handleRescueReconnect()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <div class="rescue-btn-text">
+                        <span class="rescue-btn-title">다른 호스트 연결</span>
+                        <span class="rescue-btn-desc">동급 GPU를 가진 대기 중인 호스트를 즉시 검색합니다</span>
+                    </div>
+                </button>
+                <button class="rescue-btn rescue-btn-refund" id="rescue-btn-refund" onclick="handleRescueRefund()">
+                    <i class="fa-solid fa-wallet"></i>
+                    <div class="rescue-btn-text">
+                        <span class="rescue-btn-title">포인트 전액 환불</span>
+                        <span class="rescue-btn-desc">사용하지 않은 잔여 포인트를 100% 돌려받습니다</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PG Charge Modal -->
+    <div class="modal-overlay" id="charge-modal">
+        <div class="modal-content glass-panel charge-modal-body">
+            <button class="modal-close" onclick="closeChargeModal()"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="modal-header">
+                <h2>G-Point 충전</h2>
+                <p>ComputePool 인프라를 사용하기 위한 포인트를 충전합니다.</p>
+            </div>
+            
+            <div class="charge-options">
+                <!-- Preset Packages -->
+                <label class="payment-pkg">
+                    <span class="pkg-title">베이직 패키지 <span class="pkg-badge">인기</span></span>
+                    <span class="pkg-price"><input type="radio" name="chargeAmount" value="10000" onchange="toggleCustomInput()"> 10,000원</span>
+                </label>
+                <label class="payment-pkg">
+                    <span class="pkg-title">스탠다드 패키지</span>
+                    <span class="pkg-price"><input type="radio" name="chargeAmount" value="30000" onchange="toggleCustomInput()"> 30,000원</span>
+                </label>
+                <label class="payment-pkg">
+                    <span class="pkg-title">프로 패키지</span>
+                    <span class="pkg-price"><input type="radio" name="chargeAmount" value="50000" onchange="toggleCustomInput()"> 50,000원</span>
+                </label>
+                <label class="payment-pkg">
+                    <span class="pkg-title">엔터프라이즈</span>
+                    <span class="pkg-price"><input type="radio" name="chargeAmount" value="100000" onchange="toggleCustomInput()"> 100,000원</span>
+                </label>
+                
+                <!-- Manual Custom Amount -->
+                <label class="payment-pkg manual-pkg">
+                    <span class="pkg-title">수동 결제</span>
+                    <span class="pkg-price"><input type="radio" name="chargeAmount" value="custom" onchange="toggleCustomInput()"> 금액 직접 입력</span>
+                </label>
+            </div>
+            
+            <!-- Custom Amount Input — label 영역 밖에 배치하여 Electron 클릭 이슈 방지 -->
+            <div id="customAmountDiv" class="custom-amount-wrapper">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="customChargeAmount" placeholder="원하시는 결제 금액(원)을 입력하세요" oninput="this.value = this.value.replace(/[^0-9]/g, '')" onclick="this.focus()">
+            </div>
+            
+            <div class="pg-method-selection">
+                <h3 data-i18n="select_payment_method">결제 수단 선택</h3>
+                <label class="pg-method">
+                    <input type="radio" name="pgMethod" value="html5_inicis.INIpayTest|card" checked>
+                    <span data-i18n="pay_method_card">💳 신용/체크카드 (KG 이니시스)</span>
+                </label>
+                <label class="pg-method">
+                    <input type="radio" name="pgMethod" value="kakaopay.TC0ONETIME|kakaopay">
+                    <span data-i18n="pay_method_kakao">🟡 카카오페이</span>
+                </label>
+                <label class="pg-method">
+                    <input type="radio" name="pgMethod" value="tosspay.tosstest|tosspay">
+                    <span data-i18n="pay_method_toss">🔵 토스페이</span>
+                </label>
+                <label class="pg-method">
+                    <input type="radio" name="pgMethod" value="paypal_v2.sic_ten_t|paypal">
+                    <span data-i18n="pay_method_paypal">🔵 PayPal (해외 결제)</span>
+                </label>
+                <label class="pg-method">
+                    <input type="radio" name="pgMethod" value="stripe.t_stripe|stripe">
+                    <span data-i18n="pay_method_stripe">💳 Stripe (글로벌 신용카드)</span>
+                </label>
+            </div>
+            
+            <button class="btn-primary w-100 btn-large" onclick="executePayment()"><i class="fa-solid fa-bolt"></i> 결제 진행하기</button>
+        </div>
+    </div>
+
+    <!-- ComputePool Independent Logic -->
+    <script src="consumer_logic.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComputePool | Web Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #1f2937;
+            --accent: #10b981;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-primary); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(13, 138, 188, 0.08), transparent 25%);
+        }
+        .container {
+            background: var(--card-bg);
+            padding: 40px 50px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo i { color: var(--accent); }
+        .title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .status-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.03);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .status-text {
+            color: var(--text-primary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .btn {
+            padding: 12px 30px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .success-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        .error-icon {
+            font-size: 3rem;
+            color: #ef4444;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo"><i class="fa-solid fa-microchip"></i> ComputePool</div>
+        <h2 class="title">웹 브라우저 로그인 연동</h2>
+        
+        <div class="status-box" id="statusBox">
+            <button class="btn" id="loginBtn" onclick="startGoogleAuth()">
+                <i class="fa-brands fa-google"></i> Google 계정으로 로그인하기
+            </button>
+        </div>
+        
+        <p style="color: var(--text-secondary); font-size: 0.8rem;">로그인이 완료되면 자동으로 ComputePool 앱으로 정보가 전송됩니다.</p>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC5k_zsYCMK6iX7_t2KTMoKVwIjWgY9L2U",
+            authDomain: "auth.computepool.app",
+            projectId: "gpu-grid-38efc",
+            storageBucket: "gpu-grid-38efc.firebasestorage.app",
+            messagingSenderId: "470575032514",
+            appId: "1:470575032514:web:afcd20bf231c53904d335b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({
+            prompt: 'select_account'
+        });
+
+        window.startGoogleAuth = async function() {
+            const statusBox = document.getElementById('statusBox');
+            statusBox.innerHTML = '<div class="spinner"></div><div class="status-text">Google 인증 창을 확인해주세요...</div>';
+            
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                
+                // URL에서 port 쿼리 스트링 파싱 (기본값 4000)
+                const urlParams = new URLSearchParams(window.location.search);
+                const localPort = urlParams.get('port') || '4000';
+                
+                statusBox.innerHTML = '<div class="spinner"></div><div class="status-text">ComputePool 앱으로 안전하게 로그인 정보를 전송 중입니다...</div>';
+                
+                // Electron 로컬 서버 지정된 포트에 정보 전송
+                try {
+                    const callbackUrl = `http://localhost:${localPort}/auth_callback?uid=${encodeURIComponent(user.uid)}&email=${encodeURIComponent(user.email || '')}&displayName=${encodeURIComponent(user.displayName || '')}&photoURL=${encodeURIComponent(user.photoURL || '')}`;
+                    const res = await fetch(callbackUrl);
+                    const resData = await res.json();
+
+                    
+                    if (resData.success) {
+                        statusBox.innerHTML = '<div class="success-icon"><i class="fa-solid fa-circle-check"></i></div><div class="status-text" style="color: #10b981; font-weight: 600;">인증 성공!<br>이 창을 닫고 ComputePool 앱으로 돌아가주세요.</div>';
+                    } else {
+                        statusBox.innerHTML = '<div class="error-icon"><i class="fa-solid fa-circle-xmark"></i></div><div class="status-text" style="color: #ef4444;">앱으로 로그인 정보 전달 실패: ' + resData.error + '</div>';
+                    }
+                } catch(e) {
+                    console.error("Local app callback error:", e);
+                    statusBox.innerHTML = '<div class="error-icon"><i class="fa-solid fa-circle-xmark"></i></div><div class="status-text" style="color: #ef4444;">ComputePool 앱이 실행 중이 아니거나 로컬 서버 통신에 실패했습니다.<br>앱을 켜둔 채 다시 시도해주세요.</div>';
+                }
+                
+            } catch (err) {
+                console.error("Auth error:", err);
+                statusBox.innerHTML = '<div class="error-icon"><i class="fa-solid fa-circle-xmark"></i></div><div class="status-text" style="color: #ef4444;">인증 중 오류가 발생했습니다.<br>' + err.message + '<br><button class="btn" style="margin-top: 15px;" onclick="startGoogleAuth()">재시도</button></div>';
+            }
+        }
+    </script>
+</body>
+</html>

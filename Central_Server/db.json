@@ -1,0 +1,834 @@
+{
+  "users": {
+    "123": {
+      "id": "123",
+      "role": "consumer",
+      "gPoints": 10000,
+      "totalSpent": 0,
+      "totalEarned": 0,
+      "penaltyDeposit": 0,
+      "createdAt": "2026-05-18T00:17:33.649Z"
+    },
+    "GTnoBWkUIMQYreVi5wPj8pkdhST2": {
+      "id": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "role": "host",
+      "gPoints": 303080,
+      "totalSpent": 18200,
+      "totalEarned": 0,
+      "penaltyDeposit": 50000,
+      "createdAt": "2026-05-14T03:30:10.352Z"
+    },
+    "unknown_consumer": {
+      "id": "unknown_consumer",
+      "role": "consumer",
+      "gPoints": 0,
+      "totalSpent": 200,
+      "totalEarned": 0,
+      "penaltyDeposit": 0,
+      "createdAt": "2026-05-14T03:47:25.021Z"
+    },
+    "test1234": {
+      "id": "test1234",
+      "role": "consumer",
+      "gPoints": 20000,
+      "totalSpent": 0,
+      "totalEarned": 0,
+      "penaltyDeposit": 0,
+      "createdAt": "2026-05-18T00:20:05.203Z"
+    },
+    "tester": {
+      "id": "tester",
+      "role": "consumer",
+      "gPoints": 10000,
+      "totalSpent": 2800,
+      "totalEarned": 0,
+      "penaltyDeposit": 0,
+      "createdAt": "2026-05-18T00:25:09.899Z"
+    }
+  },
+  "logs": [
+    {
+      "id": "1779077330351",
+      "timestamp": "2026-05-18T04:08:50.351Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 네트워크 오프라인",
+      "amount": 0
+    },
+    {
+      "id": "1779076926152",
+      "timestamp": "2026-05-18T04:02:06.152Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 6h",
+      "amount": 1200
+    },
+    {
+      "id": "1779076633219",
+      "timestamp": "2026-05-18T03:57:13.219Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 6h",
+      "amount": 1200
+    },
+    {
+      "id": "1779076595608",
+      "timestamp": "2026-05-18T03:56:35.608Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 네트워크 오프라인",
+      "amount": 0
+    },
+    {
+      "id": "1779076595607",
+      "timestamp": "2026-05-18T03:56:35.607Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 2400
+    },
+    {
+      "id": "1779073130745",
+      "timestamp": "2026-05-18T02:58:50.745Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 12h",
+      "amount": 2400
+    },
+    {
+      "id": "1779073082214",
+      "timestamp": "2026-05-18T02:58:02.214Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 네트워크 오프라인",
+      "amount": 0
+    },
+    {
+      "id": "1779073079010",
+      "timestamp": "2026-05-18T02:57:59.010Z",
+      "type": "REFUND_EARLY",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "조기 종료에 의한 잔여 시간 환불",
+      "amount": 2398
+    },
+    {
+      "id": "1779073049962",
+      "timestamp": "2026-05-18T02:57:29.962Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 12h",
+      "amount": 2400
+    },
+    {
+      "id": "1779073043063",
+      "timestamp": "2026-05-18T02:57:23.063Z",
+      "type": "REFUND_EARLY",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "조기 종료에 의한 잔여 시간 환불",
+      "amount": 2382
+    },
+    {
+      "id": "1779072722042",
+      "timestamp": "2026-05-18T02:52:02.042Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 12h",
+      "amount": 2400
+    },
+    {
+      "id": "1779072441773",
+      "timestamp": "2026-05-18T02:47:21.773Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 12h",
+      "amount": 2400
+    },
+    {
+      "id": "1779072154402",
+      "timestamp": "2026-05-18T02:42:34.402Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 네트워크 오프라인",
+      "amount": 0
+    },
+    {
+      "id": "1779071786666",
+      "timestamp": "2026-05-18T02:36:26.666Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779071612247",
+      "timestamp": "2026-05-18T02:33:32.247Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779071363337",
+      "timestamp": "2026-05-18T02:29:23.337Z",
+      "type": "MIGRATION_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779071352557",
+      "timestamp": "2026-05-18T02:29:12.557Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779071352556",
+      "timestamp": "2026-05-18T02:29:12.556Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779071310827",
+      "timestamp": "2026-05-18T02:28:30.827Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779071054690",
+      "timestamp": "2026-05-18T02:24:14.690Z",
+      "type": "MIGRATION_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779071044297",
+      "timestamp": "2026-05-18T02:24:04.297Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779071044296",
+      "timestamp": "2026-05-18T02:24:04.296Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 1200
+    },
+    {
+      "id": "1779071010677",
+      "timestamp": "2026-05-18T02:23:30.677Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 6h",
+      "amount": 1200
+    },
+    {
+      "id": "1779070984605",
+      "timestamp": "2026-05-18T02:23:04.605Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 6h",
+      "amount": 1200
+    },
+    {
+      "id": "1779070969621",
+      "timestamp": "2026-05-18T02:22:49.621Z",
+      "type": "REFUND_EARLY",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "조기 종료에 의한 잔여 시간 환불",
+      "amount": 137
+    },
+    {
+      "id": "1779069843298",
+      "timestamp": "2026-05-18T02:04:03.298Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779069816779",
+      "timestamp": "2026-05-18T02:03:36.779Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779069809537",
+      "timestamp": "2026-05-18T02:03:29.537Z",
+      "type": "REFUND_EARLY",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "조기 종료에 의한 잔여 시간 환불",
+      "amount": 199
+    },
+    {
+      "id": "1779069787451",
+      "timestamp": "2026-05-18T02:03:07.451Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779069770862",
+      "timestamp": "2026-05-18T02:02:50.862Z",
+      "type": "REFUND_EARLY",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "조기 종료에 의한 잔여 시간 환불",
+      "amount": 164
+    },
+    {
+      "id": "1779069425412",
+      "timestamp": "2026-05-18T01:57:05.412Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779069425411",
+      "timestamp": "2026-05-18T01:57:05.411Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779069130927",
+      "timestamp": "2026-05-18T01:52:10.927Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779069108591",
+      "timestamp": "2026-05-18T01:51:48.591Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068862741",
+      "timestamp": "2026-05-18T01:47:42.741Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 응답 지연으로 인한 매칭 취소 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779068832737",
+      "timestamp": "2026-05-18T01:47:12.737Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779068823302",
+      "timestamp": "2026-05-18T01:47:03.302Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068823301",
+      "timestamp": "2026-05-18T01:47:03.301Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779068794953",
+      "timestamp": "2026-05-18T01:46:34.953Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779068786657",
+      "timestamp": "2026-05-18T01:46:26.657Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068494267",
+      "timestamp": "2026-05-18T01:41:34.267Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 응답 지연으로 인한 매칭 취소 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779068464251",
+      "timestamp": "2026-05-18T01:41:04.251Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779068450370",
+      "timestamp": "2026-05-18T01:40:50.370Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068446419",
+      "timestamp": "2026-05-18T01:40:46.419Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068446418",
+      "timestamp": "2026-05-18T01:40:46.418Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779068331208",
+      "timestamp": "2026-05-18T01:38:51.208Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779068321208",
+      "timestamp": "2026-05-18T01:38:41.208Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068321207",
+      "timestamp": "2026-05-18T01:38:41.207Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779068128045",
+      "timestamp": "2026-05-18T01:35:28.045Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779068113962",
+      "timestamp": "2026-05-18T01:35:13.962Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779068113961",
+      "timestamp": "2026-05-18T01:35:13.961Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779067536516",
+      "timestamp": "2026-05-18T01:25:36.516Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779067217336",
+      "timestamp": "2026-05-18T01:20:17.336Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779067217336",
+      "timestamp": "2026-05-18T01:20:17.336Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779067083627",
+      "timestamp": "2026-05-18T01:18:03.627Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779067051564",
+      "timestamp": "2026-05-18T01:17:31.564Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 네트워크 오프라인",
+      "amount": 0
+    },
+    {
+      "id": "1779067038332",
+      "timestamp": "2026-05-18T01:17:18.332Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779067038332",
+      "timestamp": "2026-05-18T01:17:18.332Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779065985434",
+      "timestamp": "2026-05-18T00:59:45.434Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779065969720",
+      "timestamp": "2026-05-18T00:59:29.720Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779065969720",
+      "timestamp": "2026-05-18T00:59:29.720Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779065945769",
+      "timestamp": "2026-05-18T00:59:05.769Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779065901630",
+      "timestamp": "2026-05-18T00:58:21.630Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 응답 지연으로 인한 매칭 취소 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779065871623",
+      "timestamp": "2026-05-18T00:57:51.623Z",
+      "type": "RENTAL_START",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779065865648",
+      "timestamp": "2026-05-18T00:57:45.648Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779065865647",
+      "timestamp": "2026-05-18T00:57:45.647Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "tester",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 2400
+    },
+    {
+      "id": "1779064401575",
+      "timestamp": "2026-05-18T00:33:21.575Z",
+      "type": "RENTAL_START",
+      "consumerId": "tester",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 12h",
+      "amount": 2400
+    },
+    {
+      "id": "1779064387335",
+      "timestamp": "2026-05-18T00:33:07.335Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779064363096",
+      "timestamp": "2026-05-18T00:32:43.096Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779064292269",
+      "timestamp": "2026-05-18T00:31:32.269Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779064292269",
+      "timestamp": "2026-05-18T00:31:32.269Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "tester",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779064280509",
+      "timestamp": "2026-05-18T00:31:20.509Z",
+      "type": "RENTAL_START",
+      "consumerId": "tester",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779064030348",
+      "timestamp": "2026-05-18T00:27:10.348Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779064030347",
+      "timestamp": "2026-05-18T00:27:10.347Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "tester",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "호스트 연결 끊김으로 인한 자동 환불",
+      "amount": 200
+    },
+    {
+      "id": "1779063996163",
+      "timestamp": "2026-05-18T00:26:36.163Z",
+      "type": "RENTAL_START",
+      "consumerId": "tester",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1779063909900",
+      "timestamp": "2026-05-18T00:25:09.901Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "tester",
+      "hostId": null,
+      "details": "G-Point 결제 충전",
+      "amount": 10000
+    },
+    {
+      "id": "1779063869196",
+      "timestamp": "2026-05-18T00:24:29.196Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": null,
+      "details": "G-Point 결제 충전",
+      "amount": 300000
+    },
+    {
+      "id": "1779063846301",
+      "timestamp": "2026-05-18T00:24:06.301Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "hostId": null,
+      "details": "G-Point 결제 충전",
+      "amount": 10000
+    },
+    {
+      "id": "1779063843535",
+      "timestamp": "2026-05-18T00:24:03.535Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "test1234",
+      "hostId": null,
+      "details": "G-Point 결제 충전",
+      "amount": 10000
+    },
+    {
+      "id": "1779063605204",
+      "timestamp": "2026-05-18T00:20:05.204Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "test1234",
+      "hostId": null,
+      "details": "Host disconnected",
+      "amount": 10000
+    },
+    {
+      "id": "1779063580213",
+      "timestamp": "2026-05-18T00:19:40.213Z",
+      "type": "REFUND_GPOINT",
+      "consumerId": "123",
+      "hostId": null,
+      "details": "Host disconnected",
+      "amount": 10000
+    },
+    {
+      "id": "1779063233430",
+      "timestamp": "2026-05-18T00:13:53.430Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1779063233429",
+      "timestamp": "2026-05-18T00:13:53.429Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host disconnected: 공유 강제 중단",
+      "amount": 0
+    },
+    {
+      "id": "1778730711483",
+      "timestamp": "2026-05-14T03:51:51.483Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host force stopped sharing",
+      "amount": 0
+    },
+    {
+      "id": "1778730638366",
+      "timestamp": "2026-05-14T03:50:38.366Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host force stopped sharing",
+      "amount": 0
+    },
+    {
+      "id": "1778730590468",
+      "timestamp": "2026-05-14T03:49:50.468Z",
+      "type": "RENTAL_START",
+      "consumerId": "unknown_consumer",
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Rented NVIDIA GeForce RTX 4060 Ti for 1h",
+      "amount": 200
+    },
+    {
+      "id": "1778730410715",
+      "timestamp": "2026-05-14T03:46:50.715Z",
+      "type": "HOST_FORCE_STOP",
+      "consumerId": null,
+      "hostId": "GTnoBWkUIMQYreVi5wPj8pkdhST2",
+      "details": "Host force stopped sharing",
+      "amount": 0
+    }
+  ]
+}

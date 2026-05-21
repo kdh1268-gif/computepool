@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComputePool | 호스트 대시보드 (약정형)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --sidebar-bg: #111827;
+            --card-bg: #1f2937;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent: #10b981; 
+            --accent-glow: rgba(16, 185, 129, 0.3);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-primary); display: flex; min-height: 100vh; }
+
+        /* Sidebar & Layout */
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem; display: flex; flex-direction: column; border-right: 1px solid rgba(255, 255, 255, 0.05); }
+        .logo { font-size: 1.5rem; font-weight: 700; color: white; margin-bottom: 3rem; display: flex; align-items: center; gap: 10px; }
+        .logo i { color: var(--accent); }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+        .nav-link { text-decoration: none; color: var(--text-secondary); font-size: 1rem; display: flex; align-items: center; gap: 15px; padding: 12px 15px; border-radius: 8px; transition: all 0.3s ease; }
+        .nav-link:hover, .nav-link.active { background-color: rgba(16, 185, 129, 0.1); color: var(--accent); }
+        .main-content { flex: 1; padding: 2rem 3rem; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 40px; height: 40px; background-color: var(--card-bg); border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+
+        /* Grid & Cards */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .card { background-color: var(--card-bg); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+        
+        /* Control Card */
+        .control-card { grid-column: span 3; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(145deg, #1f2937, #111827); border-left: 4px solid var(--text-secondary); }
+        .status-text h2 { font-size: 1.6rem; margin-bottom: 8px; }
+        .status-text p { color: var(--text-secondary); }
+        
+        select { padding: 12px; background: var(--bg-color); color: white; border: 1px solid var(--text-secondary); border-radius: 8px; font-size: 1rem; outline: none; }
+        select:focus { border-color: var(--accent); }
+
+        .toggle-btn { background-color: var(--accent); color: white; border: none; padding: 15px 30px; font-size: 1.1rem; font-weight: 600; border-radius: 30px; cursor: pointer; box-shadow: 0 0 20px var(--accent-glow); transition: all 0.3s ease; display: flex; align-items: center; gap: 10px; }
+        .toggle-btn:hover { transform: translateY(-2px); }
+
+        /* Stats & UI */
+        .stat-title { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 10px; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: white; }
+        .device-info { grid-column: span 2; }
+        .spec-list { list-style: none; margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .spec-item { background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; }
+        .spec-label { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 4px; }
+        .spec-val { font-weight: 600; color: #fff; }
+        .usage-card { grid-column: span 1; }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background-color: var(--accent); width: 0%; transition: width 1s ease-in-out; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        .live-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; animation: pulse 2s infinite; margin-right: 5px; }
+
+        /* Modal Settings */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 100; justify-content: center; align-items: center; }
+        .modal-content { background: var(--card-bg); padding: 30px; border-radius: 16px; width: 500px; border: 1px solid var(--danger); box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2); }
+        .modal-content h2 { margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 25px; }
+        .btn { padding: 12px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+        .btn-cancel { background: rgba(255,255,255,0.1); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-cancel:hover { background: rgba(255,255,255,0.2); }
+    </style>
+    <!-- PortOne PG SDK -->
+    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
+</head>
+<body>
+    <!-- Toast notification container -->
+    <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo"><i class="fa-solid fa-microchip"></i> ComputePool</div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link active"><i class="fa-solid fa-chart-line"></i> 대시보드</a></li>
+            <li><a href="#" class="nav-link"><i class="fa-solid fa-wallet"></i> 수익 정산</a></li>
+            <li><a href="#" class="nav-link"><i class="fa-solid fa-desktop"></i> 내 기기 관리</a></li>
+            <li><a href="#" class="nav-link"><i class="fa-solid fa-gear"></i> 설정</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div>
+                <h1 style="font-size: 1.5rem;">안녕하세요, 사장님 👋</h1>
+                <p style="color: var(--text-secondary); margin-top: 5px;">안전하고 수익성 높은 약정 공유 시스템입니다.</p>
+            </div>
+            <div class="user-info">
+                <i class="fa-regular fa-bell" style="font-size: 1.2rem; cursor: pointer;"></i>
+                <div class="avatar"><i class="fa-regular fa-user"></i></div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- 상태 1: 대기 상태 (설정 화면) -->
+            <div class="card control-card" id="setupCard">
+                <div class="status-text">
+                    <h2>새 공유 시작하기</h2>
+                    <p>몇 시간 동안 PC를 공유하시겠습니까? 약정한 시간 동안 PC를 유지해야 정산됩니다.</p>
+                    <div style="margin-top: 15px; display: flex; gap: 15px; align-items: center;">
+                        <select id="timeSelect" onchange="updateExpectedRevenue()">
+                            <option value="6">최소 6시간 공유 약정</option>
+                            <option value="12" selected>12시간 공유 약정</option>
+                            <option value="24">24시간 풀가동 약정</option>
+                        </select>
+                        <select id="regionSelect">
+                            <option value="KR" selected>🇰🇷 대한민국 (KR)</option>
+                            <option value="US">🇺🇸 미국 (US)</option>
+                            <option value="DE">🇩🇪 독일 (DE)</option>
+                        </select>
+                        <span style="color: var(--accent); font-weight: 600; font-size: 1.1rem;" id="expectedRevenue"><i class="fa-solid fa-spinner fa-spin"></i> 예상 수익: 계산 중...</span>
+                    </div>
+                </div>
+                <button class="toggle-btn" onclick="startSharing()">
+                    <i class="fa-solid fa-play"></i> 약정 및 공유 시작
+                </button>
+            </div>
+
+            <!-- 상태 1.5: 대기 상태 (매칭 대기 중) -->
+            <div class="card control-card" id="waitingCard" style="display: none; border-left: 4px solid var(--warning);">
+                <div class="status-text">
+                    <h2><span class="live-dot" style="background-color: var(--warning); box-shadow: 0 0 8px var(--warning);"></span> 수요자 매칭 대기 중</h2>
+                    <p style="color: var(--text-secondary);">현재 GPU가 공유 대기 풀에 등록되었습니다. 렌탈이 시작되면 수익이 발생합니다.</p>
+                    <div style="margin-top: 15px; font-size: 1.2rem; font-weight: 700; color: var(--warning);">
+                        남은 약정 시간: <span id="masterTimerWaiting" style="letter-spacing: 2px;">--:--:--</span>
+                    </div>
+                </div>
+                <button class="toggle-btn" style="background-color: rgba(255,255,255,0.1); color: white;" onclick="cancelSharing()">
+                    <i class="fa-solid fa-xmark"></i> 대기 취소
+                </button>
+            </div>
+
+            <!-- 상태 2: 가동 상태 (공유 중 화면) -->
+            <div class="card control-card" id="activeCard" style="display: none; border-left: 4px solid var(--accent);">
+                <div class="status-text">
+                    <h2><span class="live-dot" style="background-color: var(--accent); box-shadow: 0 0 8px var(--accent);"></span> 약정 렌탈 진행 중</h2>
+                    <p style="color: var(--text-secondary);">현재 대여자가 GPU를 사용 중입니다. 만료 전에 종료 시 <strong style="color:var(--danger)">페널티</strong>가 부과됩니다.</p>
+                    <div style="margin-top: 15px; font-size: 1.4rem; font-weight: 700; color: white;">
+                        남은 약정 시간: <span id="countdownTimer" style="letter-spacing: 2px;">11:59:59</span>
+                    </div>
+                </div>
+                <button class="toggle-btn" style="background-color: var(--danger); box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);" onclick="showWarningModal()">
+                    <i class="fa-solid fa-triangle-exclamation"></i> 강제 종료
+                </button>
+            </div>
+
+            <!-- 하단 통계 패널 (동일) -->
+            <div class="card">
+                <div class="stat-title">오늘 발생 수익</div>
+                <div class="stat-value" id="todayEarned">₩ -</div>
+                <div class="stat-change" style="color: var(--text-secondary); margin-top: 5px;">가동 시 실시간 증가</div>
+            </div>
+            <div class="card">
+                <div class="stat-title">이번 달 누적 수익</div>
+                <div class="stat-value" id="monthEarned">₩ -</div>
+                <div class="stat-change" style="color: var(--text-secondary); margin-top: 5px;">다음 정산일: 5월 20일</div>
+            </div>
+            <div class="card">
+                <div class="stat-title">신뢰도 등급 (페널티 방어율)</div>
+                <div class="stat-value" style="color: var(--accent);" id="trustGrade">로딩 중...</div>
+                <div class="stat-change" style="color: var(--warning); margin-top: 5px;"><i class="fa-solid fa-crown"></i> 프리미엄 요금 적용 대상</div>
+            </div>
+
+            <div class="card device-info">
+                <h3 style="margin-bottom: 5px;">연결된 디바이스 <span id="deviceId" style="font-size:0.8rem; background:rgba(255,255,255,0.1); padding:3px 8px; border-radius:12px; font-weight:normal; margin-left:10px;">ID: 스캔 중...</span></h3>
+                <ul class="spec-list">
+                    <li class="spec-item"><div class="spec-label">그래픽 카드 (GPU)</div><div class="spec-val" id="gpuModel"><i class="fa-solid fa-microchip" style="color:#76b900;"></i> 스캔 중...</div></li>
+                    <li class="spec-item"><div class="spec-label">비디오 메모리 (VRAM)</div><div class="spec-val" id="vramSize">...</div></li>
+                    <li class="spec-item"><div class="spec-label">온도 현황</div><div class="spec-val" id="tempVal">휴면 상태 (32°C)</div></li>
+                    <li class="spec-item"><div class="spec-label">네트워크 상태</div><div class="spec-val" style="color:var(--accent);">Ping 12ms (초고속)</div></li>
+                </ul>
+            </div>
+
+            <div class="card usage-card">
+                <h3 style="margin-bottom: 15px;">실시간 가동률</h3>
+                <div style="margin-bottom: 20px;">
+                    <div style="display:flex; justify-content:space-between;"><span class="spec-label">현재 점유율</span><span class="spec-val" id="usageText">0%</span></div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" id="usageBar" style="width: 0%;"></div></div>
+                </div>
+                <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; text-align:center;">
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 5px;">현재 대여 고객</p>
+                    <p style="font-weight: 600; color: var(--text-secondary);" id="clientText">오프라인 (약정 대기)</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 페널티 경고 모달 -->
+    <div class="modal-overlay" id="warningModal">
+        <div class="modal-content">
+            <h2><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> 강제 종료 페널티 경고</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 15px; line-height: 1.5;">
+                현재 대여자의 AI 딥러닝 작업이 진행 중입니다.<br>지금 연결을 끊으시면 고객은 모든 작업 데이터를 잃게 됩니다.
+            </p>
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <strong>🚨 약정 위반 시 페널티 안내:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px; color: #ffb3b3; line-height: 1.6;">
+                    <li>이번 약정 세션의 누적 수익 전액(0원) 몰수 및 환불 처리</li>
+                    <li>호스트 신뢰도 등급 하락 (SS ➔ A 등급)</li>
+                    <li>누적 3회 위반 시 플랫폼 호스트 자격 영구 박탈</li>
+                </ul>
+            </div>
+            <p style="font-weight: 600; text-align: center;">정말 공유를 강제로 중단하시겠습니까?</p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeModal()">아니오 (공유 유지)</button>
+                <button class="btn btn-danger" onclick="forceStop()">네, 강제 종료합니다</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let countdownInterval;
+        let usageInterval;
+        let totalSeconds = 0;
+        let earned = 0;
+
+        // ========== 마스터 약정 타이머 ==========
+        // 호스트가 설정한 전체 공유 시간을 추적 (수요자 교체와 무관하게 유지)
+        let masterTimerInterval = null;
+        let masterRemainingSeconds = 0;
+        let isSharing = false; // 호스트가 공유 중인지 여부
+
+        function startMasterTimer(hours) {
+            masterRemainingSeconds = hours * 3600;
+            isSharing = true;
+            
+            if (masterTimerInterval) clearInterval(masterTimerInterval);
+            masterTimerInterval = setInterval(() => {
+                masterRemainingSeconds--;
+                updateMasterTimerDisplay();
+                
+                if (masterRemainingSeconds <= 0) {
+                    clearInterval(masterTimerInterval);
+                    masterTimerInterval = null;
+                    isSharing = false;
+                    showToast("약정 시간이 모두 종료되었습니다. 수익이 확정되었습니다!", "success");
+                    forceStop(true);
+                }
+            }, 1000);
+        }
+
+        function updateMasterTimerDisplay() {
+            const h = Math.floor(masterRemainingSeconds / 3600).toString().padStart(2, '0');
+            const m = Math.floor((masterRemainingSeconds % 3600) / 60).toString().padStart(2, '0');
+            const s = (masterRemainingSeconds % 60).toString().padStart(2, '0');
+            const formatted = `${h}:${m}:${s}`;
+            
+            // activeCard의 카운트다운 타이머
+            const countdownEl = document.getElementById('countdownTimer');
+            if (countdownEl) countdownEl.innerText = formatted;
+            
+            // waitingCard의 마스터 타이머 표시
+            const waitingEl = document.getElementById('masterTimerWaiting');
+            if (waitingEl) waitingEl.innerText = formatted;
+        }
+
+        function stopMasterTimer() {
+            if (masterTimerInterval) {
+                clearInterval(masterTimerInterval);
+                masterTimerInterval = null;
+            }
+            isSharing = false;
+            masterRemainingSeconds = 0;
+        }
+
+        // Premium Non-blocking Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.style.background = type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)';
+            toast.style.color = 'white';
+            toast.style.padding = '16px 24px';
+            toast.style.borderRadius = '8px';
+            toast.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.3)';
+            toast.style.fontWeight = '600';
+            toast.style.fontSize = '0.95rem';
+            toast.style.display = 'flex';
+            toast.style.alignItems = 'center';
+            toast.style.gap = '10px';
+            toast.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-20px)';
+            
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check"></i>' 
+                : '<i class="fa-solid fa-triangle-exclamation"></i>';
+                
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            }, 50);
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    toast.remove();
+                }, 1000);
+            }, 4000);
+        }
+
+        async function initDashboard() {
+            // 1. Fetch hardware info via IPC
+            try {
+                if (window.electronAPI && window.electronAPI.getSystemInfo) {
+                    const sysInfo = await window.electronAPI.getSystemInfo();
+                    if (sysInfo.success) {
+                        document.getElementById('gpuModel').innerHTML = `<i class="fa-solid fa-microchip" style="color:#76b900;"></i> ${sysInfo.gpuName}`;
+                        document.getElementById('vramSize').innerText = sysInfo.vram + ' GB';
+                        
+                        // 서버에서 단가표 가져오기
+                        try {
+                            const priceRes = await fetch(`https://computepool.app/api/market/price?gpu=${encodeURIComponent(sysInfo.gpuName)}`);
+                            const priceData = await priceRes.json();
+                            if (priceData.success && priceData.price && priceData.price.host) {
+                                hourlyRate = priceData.price.host;
+                            } else {
+                                hourlyRate = 1000; // API 응답 실패 시 기본값 폴백
+                            }
+                        } catch(err) { 
+                            console.error("Price fetch err:", err);
+                            hourlyRate = 1000; // 네트워크 통신 실패 시 기본값 폴백
+                        }
+                        updateExpectedRevenue();
+                        
+                    } else {
+                        showToast("호스트 디바이스 스캔 실패: " + sysInfo.error, "danger");
+                        document.getElementById('gpuModel').innerHTML = `<span style="color:var(--danger)">미지원 장치</span>`;
+                        hourlyRate = 0;
+                        updateExpectedRevenue();
+                        // 버튼 비활성화
+                        const btn = document.querySelector('.toggle-btn');
+                        if (btn) {
+                            btn.disabled = true;
+                            btn.style.opacity = '0.5';
+                            btn.innerText = '등록 불가 (NVIDIA 필요)';
+                        }
+                    }
+                }
+            } catch(e) { console.error("Hardware fetch err:", e); }
+            
+            // 2. Fetch revenue from Vultr
+            try {
+                const userSession = JSON.parse(localStorage.getItem('gpuGridUser'));
+                if (userSession && userSession.uid) {
+                    document.getElementById('deviceId').innerText = `ID: host-${userSession.uid.substring(0,6)}`;
+                    
+                    const res = await fetch(`https://computepool.app/api/host/stats/${userSession.uid}`);
+                    const data = await res.json();
+                    if(data.success) {
+                        document.getElementById('todayEarned').innerText = `₩ ${data.todayRevenue.toLocaleString()}`;
+                        document.getElementById('monthEarned').innerText = `₩ ${data.monthRevenue.toLocaleString()}`;
+                        document.getElementById('trustGrade').innerText = `${data.trustGrade} 등급 (${data.trustScore}%)`;
+                    }
+                }
+            } catch(e) { console.error("Stats fetch err:", e); }
+        }
+        
+        window.addEventListener('DOMContentLoaded', initDashboard);
+
+        let hourlyRate = null; // 초기 단가는 null (서버 응답 대기)
+
+        async function updateExpectedRevenue() {
+            const hours = document.getElementById('timeSelect').value;
+            if (hourlyRate === null) {
+                document.getElementById('expectedRevenue').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 예상 수익: 계산 중...`;
+                return;
+            }
+            const revenue = hours * hourlyRate; 
+            document.getElementById('expectedRevenue').innerHTML = `예상 수익: ₩ ${revenue.toLocaleString()}`;
+        }
+
+        async function startSharing() {
+            const userSession = JSON.parse(localStorage.getItem('gpuGridUser'));
+            if (!userSession || !userSession.uid) {
+                showToast("로그인 정보가 존재하지 않습니다. 로그인을 다시 진행해 주세요.", "danger");
+                return;
+            }
+
+            const selectedRegion = document.getElementById('regionSelect')?.value || 'KR';
+
+            // Docker 상태 먼저 안전하게 확인
+            if (window.electronAPI) {
+                const status = await window.electronAPI.checkDockerStatus();
+                if (!status.ready) {
+                    // 유저에게 팝업을 일체 띄우지 않고, 즉각 백그라운드 자동 기동 시작
+                    await window.electronAPI.ensureDocker();
+
+                    // 대기 및 폴링 UI 즉시 노출
+                    document.getElementById('setupCard').style.display = 'none';
+                    document.getElementById('activeCard').style.display = 'none';
+                    document.getElementById('waitingCard').style.display = 'flex';
+                    
+                    // 마스터 약정 타이머 시작 (Docker 대기 중에도 약정 시간은 흘러감)
+                    const selectedHoursEarly = parseInt(document.getElementById('timeSelect').value);
+                    startMasterTimer(selectedHoursEarly);
+                    
+                    // 호스트 화면에는 세부 에러나 안내 대신 대기 메시지를 띄움
+                    document.getElementById('clientText').innerText = '가상화 엔진 가동 및 매칭 대기 중...';
+                    document.getElementById('clientText').style.color = 'var(--warning)';
+
+                    // Docker 가용 상태가 될 때까지 3초 주기로 폴링
+                    window.dockerCheckInterval = setInterval(async () => {
+                        const check = await window.electronAPI.checkDockerStatus();
+                        if (check.ready) {
+                            clearInterval(window.dockerCheckInterval);
+                            window.dockerCheckInterval = null;
+                            
+                            // 조용히 호스트 등록 진행
+                            const res = await window.electronAPI.registerHost(userSession.uid, selectedRegion);
+                            if(!res.success) {
+                                showToast("호스트 등록에 실패했습니다. 관리자에게 문의해 주세요.", "danger");
+                                cancelSharing();
+                                return;
+                            }
+                            
+                            document.getElementById('clientText').innerText = '매칭 대기 중...';
+                            document.getElementById('clientText').style.color = 'var(--text-secondary)';
+                        }
+                    }, 3000);
+                    return;
+                }
+            }
+
+            // Docker가 이미 정상 기동 중일 때의 기존 흐름
+            document.getElementById('setupCard').style.display = 'none';
+            document.getElementById('activeCard').style.display = 'none';
+            document.getElementById('waitingCard').style.display = 'flex';
+            
+            document.getElementById('clientText').innerText = '매칭 대기 중...';
+            document.getElementById('clientText').style.color = 'var(--text-secondary)';
+            
+            // 마스터 약정 타이머 시작 (호스트가 설정한 전체 공유 시간)
+            const selectedHours = parseInt(document.getElementById('timeSelect').value);
+            startMasterTimer(selectedHours);
+            
+            if (window.electronAPI) {
+                const res = await window.electronAPI.registerHost(userSession.uid, selectedRegion);
+                if(!res.success) {
+                    showToast("호스트 등록에 실패했습니다. 관리자에게 문의해 주세요.", "danger");
+                    cancelSharing();
+                    return;
+                }
+            }
+        }
+
+        function cancelSharing() {
+            // Docker 폴링 진행 중이었다면 클리어
+            if (window.dockerCheckInterval) {
+                clearInterval(window.dockerCheckInterval);
+                window.dockerCheckInterval = null;
+            }
+            stopMasterTimer(); // 마스터 타이머도 정지
+            
+            document.getElementById('waitingCard').style.display = 'none';
+            document.getElementById('setupCard').style.display = 'flex';
+            
+            document.getElementById('clientText').innerText = '오프라인 (약정 대기)';
+            document.getElementById('clientText').style.color = 'var(--text-secondary)';
+            
+            if (window.electronAPI) {
+                window.electronAPI.stopSharing();
+            }
+        }
+
+        // 실제 수요자가 매칭되었을 때만 UI 전환 및 수익 가동
+        // 마스터 타이머는 startSharing()에서 이미 시작됨 → 여기서는 UI만 전환
+        if (window.electronAPI && window.electronAPI.onRentalStarted) {
+            window.electronAPI.onRentalStarted((data) => {
+                console.log("매칭 성공! 렌탈 시작", data);
+                // UI 변경 (진행 상태로 진입)
+                document.getElementById('waitingCard').style.display = 'none';
+                document.getElementById('setupCard').style.display = 'none';
+                document.getElementById('activeCard').style.display = 'flex';
+                
+                document.getElementById('clientText').innerText = '진행 중인 프로젝트 (익명 대여자)';
+                document.getElementById('clientText').style.color = 'var(--accent)';
+                document.getElementById('todayEarned').style.color = 'var(--accent)';
+                
+                // 마스터 타이머의 남은 시간을 activeCard에도 동기화
+                updateMasterTimerDisplay();
+                
+                const ratePerSecond = (data.price || hourlyRate) / 3600;
+                
+                // 수익 실시간 증가 인터벌 (카운트다운은 마스터 타이머가 담당)
+                clearInterval(countdownInterval);
+                countdownInterval = setInterval(() => {
+                    // 수익 실시간 증가 (렌탈 중에만 수익 발생)
+                    earned += ratePerSecond; 
+                    document.getElementById('todayEarned').innerText = `₩ ${Math.floor(earned).toLocaleString()}`;
+                }, 1000);
+            });
+        }
+
+            // 실시간 가동률 (실제 Python 에이전트 API와 연동)
+            clearInterval(usageInterval);
+            usageInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('http://127.0.0.1:8080/api/gpu_stats');
+                    const data = await response.json();
+                    
+                    if(data.success) {
+                        let usage = data.utilization;
+                        let temp = data.temperature;
+                        
+                        document.getElementById('usageBar').style.width = usage + '%';
+                        document.getElementById('usageText').innerText = usage + '%';
+                        document.getElementById('tempVal').innerText = temp + '°C - 딥러닝 연산 중';
+                        
+                        // 사용량에 따른 색상 변화
+                        if(usage > 85) {
+                            document.getElementById('usageBar').style.backgroundColor = 'var(--danger)';
+                        } else if(usage > 50) {
+                            document.getElementById('usageBar').style.backgroundColor = 'var(--warning)';
+                        } else {
+                            document.getElementById('usageBar').style.backgroundColor = 'var(--accent)';
+                        }
+                    }
+                } catch(e) {
+                    console.log("에이전트 연결 대기 중...");
+                    // 매칭 전에는 센서값을 표시하지 않거나 에이전트 구동을 대기합니다.
+                }
+            }, 2000); 
+
+
+        function showWarningModal() {
+            document.getElementById('warningModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('warningModal').style.display = 'none';
+        }
+
+        // [핵심] 수요자가 조기 종료했을 때: 호스트는 대기 상태로 복귀 (마스터 타이머 유지)
+        // main.js에서 도커/터널 정리 후 이 IPC를 보냄 → UI만 전환하고 새 수요자 자동 대기
+        if (window.electronAPI && window.electronAPI.onConsumerTerminated) {
+            window.electronAPI.onConsumerTerminated(() => {
+                console.log("[!] 수요자가 세션을 종료했습니다. 다음 수요자를 자동으로 대기합니다.");
+                
+                // 수익 증가 인터벌만 정지 (마스터 타이머는 유지!)
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                
+                // GPU 사용률 모니터링 정지 (렌탈 중이 아니므로)
+                clearInterval(usageInterval);
+                
+                document.getElementById('usageBar').style.width = '0%';
+                document.getElementById('usageText').innerText = '0%';
+                document.getElementById('tempVal').innerText = '휴면 상태 (32°C)';
+                
+                if (isSharing && masterRemainingSeconds > 0) {
+                    // 마스터 약정 시간이 남아있음 → 대기 카드로 전환하고 자동 매칭 대기
+                    document.getElementById('activeCard').style.display = 'none';
+                    document.getElementById('setupCard').style.display = 'none';
+                    document.getElementById('waitingCard').style.display = 'flex';
+                    
+                    document.getElementById('clientText').innerText = '다음 수요자 자동 매칭 대기 중...';
+                    document.getElementById('clientText').style.color = 'var(--warning)';
+                    
+                    updateMasterTimerDisplay();
+                    showToast("수요자가 작업을 종료했습니다. 다음 수요자를 자동으로 대기합니다.", "success");
+                } else {
+                    // 마스터 타이머 만료 → 완전 종료
+                    forceStop(true);
+                }
+            });
+        }
+
+        function forceStop(isNormal = false) {
+            closeModal();
+            clearInterval(countdownInterval);
+            clearInterval(usageInterval);
+            stopMasterTimer(); // 마스터 타이머도 완전 정지
+            
+            // 초기화 — 모든 카드 숨기고 셋업 카드만 표시
+            document.getElementById('activeCard').style.display = 'none';
+            document.getElementById('waitingCard').style.display = 'none';
+            document.getElementById('setupCard').style.display = 'flex';
+            
+            document.getElementById('usageBar').style.width = '0%';
+            document.getElementById('usageText').innerText = '0%';
+            document.getElementById('tempVal').innerText = '휴면 상태 (32°C)';
+            document.getElementById('clientText').innerText = '오프라인 (약정 대기)';
+            document.getElementById('clientText').style.color = 'var(--text-secondary)';
+            
+            if(!isNormal) {
+                // 강제 종료 시 페널티 적용 연출
+                earned = 0;
+                document.getElementById('todayEarned').innerText = `₩ 0`;
+                document.getElementById('todayEarned').style.color = 'var(--danger)';
+            }
+
+            // 메인 프로세스에 공유 중단 및 샌드박스 파괴 요청 전송
+            if (window.electronAPI) {
+                window.electronAPI.stopSharing();
+            }
+        }
+    </script>
+</body>
+</html>

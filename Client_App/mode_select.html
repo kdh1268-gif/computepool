@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComputePool | 모드 선택</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #1f2937;
+            --accent: #10b981;
+            --accent-blue: #3b82f6;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-primary); 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        .cards-container {
+            display: flex;
+            gap: 30px;
+            max-width: 900px;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .mode-card {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .mode-card.host:hover {
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.2);
+            border-color: var(--accent);
+        }
+        .mode-card.consumer:hover {
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+            border-color: var(--accent-blue);
+        }
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            margin: 0 auto 25px;
+        }
+        .host .icon-box {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+        .consumer .icon-box {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+        .mode-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        .mode-desc {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .host .badge { color: var(--accent); background: rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ComputePool에 오신 것을 환영합니다</h1>
+        <p>오늘 어떤 용도로 플랫폼을 이용하시겠습니까?</p>
+    </div>
+
+    <div class="cards-container">
+        <!-- 호스트 모드 -->
+        <div class="mode-card host" onclick="window.location.href='host_dashboard.html'">
+            <div class="badge">수익 창출</div>
+            <div class="icon-box">
+                <i class="fa-solid fa-server"></i>
+            </div>
+            <div class="mode-title">내 PC 빌려주고 돈 벌기</div>
+            <div class="mode-desc">
+                유휴 상태의 GPU 자원을 플랫폼에 약정 공유하고,<br>AI 수요자가 사용할 때마다 실시간으로 수익을 정산받습니다.
+            </div>
+        </div>
+
+        <!-- 수요자 모드 -->
+        <div class="mode-card consumer" onclick="window.location.href='consumer_market.html'">
+            <div class="icon-box">
+                <i class="fa-solid fa-rocket"></i>
+            </div>
+            <div class="mode-title">슈퍼컴퓨터 렌탈하기</div>
+            <div class="mode-desc">
+                복잡한 설정 없이 원클릭으로 전 세계의 강력한<br>GPU 환경을 대여하여 AI 딥러닝 학습을 시작합니다.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
